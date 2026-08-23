@@ -387,24 +387,26 @@ let lastRates = { visa: '', alipay: '' };
 
 async function loadState(){
   try{
-    const w = await window.storage.get('wiseLog', false);
-    if(w && w.value) wiseLog = JSON.parse(w.value);
+    const w = localStorage.getItem('wiseLog');
+    if(w) wiseLog = JSON.parse(w);
+    else throw new Error('no data yet');
   }catch(e){
     wiseLog = [
       {myr:500, jpy:19978},
       {myr:200, jpy:8080},
       {myr:300, jpy:12121},
-      {myr:200, jpy:8042}
+      {myr:200, jpy:8042},
+      {myr:1926.40, jpy:75849}
     ];
-    await saveWiseLog();
+    saveWiseLog();
   }
   try{
-    const v = await window.storage.get('vouchers', false);
-    if(v && v.value) vouchers = JSON.parse(v.value);
+    const v = localStorage.getItem('vouchers');
+    if(v) vouchers = JSON.parse(v);
   }catch(e){ /* use defaults */ }
   try{
-    const r = await window.storage.get('lastRates', false);
-    if(r && r.value) lastRates = JSON.parse(r.value);
+    const r = localStorage.getItem('lastRates');
+    if(r) lastRates = JSON.parse(r);
   }catch(e){ /* use defaults */ }
 
   if(lastRates.visa) document.getElementById('visaRate').value = lastRates.visa;
@@ -414,17 +416,18 @@ async function loadState(){
   renderVouchers();
 }
 
-async function saveWiseLog(){
-  try{ await window.storage.set('wiseLog', JSON.stringify(wiseLog), false); }
+function saveWiseLog(){
+  try{ localStorage.setItem('wiseLog', JSON.stringify(wiseLog)); }
   catch(e){ console.error('save failed', e); }
 }
-async function saveVouchers(){
-  try{ await window.storage.set('vouchers', JSON.stringify(vouchers), false); }
+function saveVouchers(){
+  try{ localStorage.setItem('vouchers', JSON.stringify(vouchers)); }
   catch(e){ console.error('save failed', e); }
 }
-async function saveLastRates(){
-  try{ await window.storage.set('lastRates', JSON.stringify(lastRates), false); }
+function saveLastRates(){
+  try{ localStorage.setItem('lastRates', JSON.stringify(lastRates)); }
   catch(e){ /* non-critical */ }
+}
 }
 
 function wiseAvgRate(){
