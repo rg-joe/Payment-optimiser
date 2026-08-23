@@ -428,7 +428,6 @@ function saveLastRates(){
   try{ localStorage.setItem('lastRates', JSON.stringify(lastRates)); }
   catch(e){ /* non-critical */ }
 }
-}
 
 function wiseAvgRate(){
   const totalMyr = wiseLog.reduce((s,r)=>s+Number(r.myr),0);
