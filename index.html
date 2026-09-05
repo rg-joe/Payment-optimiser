@@ -1,51 +1,682 @@
-OSAKA · NAGOYA · SEP–OCT 2026
-Best Card, Right Now
-Enter what you're about to pay in yen. This checks Ryt, TnG Visa, Wise, and every AliPay+ voucher you've got — and picks the actual cheapest one.
-THE PURCHASE
-Amount in JPY
-Today's Visa rate (JPY per MYR)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Best Card — Japan Spend Optimizer</title>
+<style>
+  :root{
+    --bg: #14151c;
+    --panel: #1c1e28;
+    --panel-2: #232532;
+    --line-soft: #33364a;
+    --ink: #ede9e2;
+    --ink-dim: #9b9caa;
+    --ink-faint: #6b6d7d;
+    --accent: #c1440e;
+    --accent-soft: #e0693a;
+    --gold: #c9a227;
+    --gold-soft: #e6c866;
+    --win-bg: #20261c;
+    --win-line: #4f7a34;
+    --win-ink: #9fd47a;
+    --exp-bg: #2a1c1c;
+    --exp-line: #5a2f2f;
+    --exp-ink: #d98a8a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 20px 14px 60px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .mono{ font-family: 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, monospace; }
 
-AliPay+ rate (optional)
+  header{ margin-bottom: 22px; }
+  .eyebrow{
+    text-transform: uppercase; letter-spacing: 0.14em; font-size: 11px;
+    color: var(--gold); font-family: 'IBM Plex Mono', monospace; margin: 0 0 6px;
+  }
+  h1{ font-size: 26px; line-height: 1.15; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub{ color: var(--ink-dim); font-size: 13.5px; margin: 0; line-height: 1.5; }
 
+  .card{
+    background: var(--panel); border: 1px solid var(--line-soft); border-radius: 14px;
+    padding: 18px; margin-bottom: 14px;
+  }
+  .card h2{
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-dim);
+    margin: 0 0 14px; font-weight: 600; display:flex; align-items:center; justify-content:space-between;
+  }
 
-This is a train / taxi / bus fare (TnG Visa cashback doesn't apply)
-Work out the cheapest option
+  label{ display:block; font-size: 12.5px; color: var(--ink-dim); margin-bottom: 6px; }
+  .field{ margin-bottom: 14px; }
+  .field:last-child{ margin-bottom: 0; }
+  input[type=number], input[type=text], select{
+    width:100%; background: var(--panel-2); border: 1px solid var(--line-soft);
+    color: var(--ink); font-size: 16px; padding: 12px 14px; border-radius: 10px;
+    font-family: 'IBM Plex Mono', monospace; -webkit-appearance:none;
+  }
+  #jpyAmount{ font-size: 20px; }
+  select{ font-family: 'Inter', sans-serif; font-size: 14px; }
+  input:focus, select:focus{ outline: none; border-color: var(--accent-soft); }
+  .row2{ display:flex; gap: 10px; align-items:stretch; }
+  .row2 > div{ flex:1; }
+  .row2 .field{ display:flex; flex-direction:column; justify-content:flex-end; }
 
+  .checkbox-row{
+    display:flex; align-items:center; gap:10px; font-size: 13px; color: var(--ink-dim);
+    margin-top: 12px; cursor:pointer;
+  }
+  .checkbox-row input{ width:17px; height:17px; accent-color: var(--accent); flex-shrink:0; }
 
+  .btn{
+    display:inline-block; background: var(--accent); color: #fff; border: none;
+    padding: 13px 18px; border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; width: 100%; font-family: inherit; letter-spacing: 0.01em;
+  }
+  .btn:active{ background: var(--accent-soft); }
+  .btn-ghost{
+    background: transparent; color: var(--ink-dim); border: 1px solid var(--line-soft);
+    font-weight: 500; font-size: 13px; padding: 9px 12px; width: auto;
+  }
+  .btn-small{ width:auto; padding: 8px 12px; font-size: 12.5px; }
 
-Wise JPY balance — exchange log
-MYR IN
-JPY OUT
+  .stub{
+    position: relative; background: var(--panel-2); border: 1px dashed var(--line-soft);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .stub.win{ background: var(--win-bg); border: 1px solid var(--win-line); }
+  .stub .rank{
+    font-family:'IBM Plex Mono',monospace; font-size: 11px; color: var(--ink-faint);
+    position:absolute; top: -8px; left: 12px; background: var(--bg); padding: 0 6px;
+  }
+  .stub.win .rank{ color: var(--win-ink); background: var(--bg); }
+  .method-name{ font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .stub.win .method-name{ color: var(--win-ink); }
+  .method-detail{ font-size: 12px; color: var(--ink-dim); line-height:1.5; }
+  .cost{
+    font-family:'IBM Plex Mono',monospace; font-size: 19px; font-weight: 600;
+    text-align:right; flex-shrink:0; margin-left: 12px;
+  }
+  .stub.win .cost{ color: var(--win-ink); }
+  .badge-win{
+    display:inline-block; font-size: 10px; text-transform:uppercase; letter-spacing:0.06em;
+    color: var(--win-ink); border: 1px solid var(--win-line); padding: 2px 6px;
+    border-radius: 100px; margin-top: 4px;
+  }
 
+  .empty-hint{ color: var(--ink-faint); font-size: 13px; text-align:center; padding: 20px 10px; }
 
-Got this JPY from NZD, not MYR? Convert it first
-NZD amount
+  table{ width:100%; border-collapse: collapse; font-size: 13px; }
+  th{
+    text-align:left; color: var(--ink-faint); font-weight:500; font-size: 11px;
+    text-transform:uppercase; letter-spacing:0.04em; padding-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  td{ padding: 8px 0; }
+  tbody tr{ border-bottom: 1px solid #2a2c38; }
+  tbody tr:last-child{ border-bottom:none; }
+  td.num{ font-family:'IBM Plex Mono',monospace; text-align:right; }
+  td.del{ text-align:right; width: 30px; }
+  .del-btn{ background:none; border:none; color: var(--ink-faint); font-size: 16px; cursor:pointer; padding: 0 4px; }
+  .avg-line{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft);
+  }
+  .avg-line .lbl{ font-size: 12.5px; color: var(--ink-dim); }
+  .avg-line .val{ font-family:'IBM Plex Mono',monospace; font-size: 17px; color: var(--gold-soft); font-weight:600; }
 
-NZD → MYR rate
+  .add-row{ display:flex; gap:8px; margin-top: 12px; }
+  .add-row input{ font-size: 14px; padding: 9px 10px; }
 
-Fill in MYR field below with this
+  .voucher{
+    padding: 12px 0; border-bottom: 1px solid #2a2c38;
+  }
+  .voucher:last-child{ border-bottom:none; }
+  .voucher-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .voucher-name{ font-size: 13px; font-weight:600; }
+  .voucher-meta{ font-size: 11.5px; color: var(--ink-faint); margin-top: 3px; }
+  .voucher-expired .voucher-name{ color: var(--exp-ink); text-decoration: line-through; }
+  .voucher-count{
+    font-family:'IBM Plex Mono',monospace; font-size: 13px; color: var(--gold-soft);
+    display:flex; align-items:center; gap:8px; flex-shrink:0;
+  }
+  .stepper{ display:flex; border:1px solid var(--line-soft); border-radius:8px; overflow:hidden; }
+  .stepper button{
+    background: var(--panel-2); border:none; color: var(--ink);
+    width: 26px; height: 26px; font-size:14px; cursor:pointer;
+  }
+  .voucher-actions{ margin-top:6px; display:flex; gap:8px; }
 
+  details summary{
+    cursor:pointer; color: var(--ink-dim); font-size: 13px;
+    list-style: none; display:flex; align-items:center; gap:6px;
+  }
+  details summary::-webkit-details-marker{ display:none; }
+  details summary:before{ content:'▸'; font-size:10px; color: var(--accent-soft); transition: transform .15s; }
+  details[open] summary:before{ transform: rotate(90deg); }
+  details[open] summary{ margin-bottom: 14px; }
 
+  .status{ font-size: 11.5px; color: var(--ink-faint); text-align:center; margin-top: 6px; min-height: 14px; }
+  .mcc-note{
+    background: #2a2116; border:1px solid #4a381d; color: var(--gold-soft);
+    font-size: 12px; border-radius: 8px; padding: 10px 12px; margin-top: 12px; line-height:1.5;
+  }
+  .type-fields{ display:none; }
+  .type-fields.active{ display:block; }
+</style>
+</head>
+<body>
 
-Add
-Your blended rate
-—
-AliPay+ / TnG eWallet vouchers
+<header>
+  <p class="eyebrow">Osaka · Nagoya · Sep–Oct 2026</p>
+  <h1>Best Card, Right Now</h1>
+  <p class="sub">Enter what you're about to pay in yen. This checks Ryt, TnG Visa, Wise, and every AliPay+ voucher you've got — and picks the actual cheapest one.</p>
+</header>
 
-Add a voucher
-Voucher shape
-          Flat RM off, needs a minimum spend
-          % off, capped at a ¥ amount
-          Flat ¥ off, needs a minimum ¥ spend
-          Random ¥ amount off (revealed when used)
-        
-Label (e.g. "Rakuten Bank QR")
-RM discount
+<div class="card">
+  <h2>The purchase</h2>
+  <div class="field">
+    <label for="jpyAmount">Amount in JPY</label>
+    <input type="number" id="jpyAmount" inputmode="decimal" placeholder="e.g. 4800" autofocus>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label for="visaRate">Today's Visa rate (JPY per MYR)</label>
+      <input type="number" id="visaRate" inputmode="decimal" placeholder="e.g. 34.9" step="0.001">
+    </div>
+    <div class="field">
+      <label for="alipayRate">AliPay+ rate (optional)</label>
+      <input type="number" id="alipayRate" inputmode="decimal" placeholder="e.g. 34.2" step="0.001">
+    </div>
+  </div>
+  <label class="checkbox-row" for="isTransport">
+    <input type="checkbox" id="isTransport">
+    This is a train / taxi / bus fare (TnG Visa cashback doesn't apply)
+  </label>
+  <div style="margin-top:16px;">
+    <button class="btn" onclick="calculate()">Work out the cheapest option</button>
+  </div>
+  <div class="status" id="rateStatus"></div>
+</div>
 
-Min spend (RM)
+<div id="results"></div>
 
-How many uses
+<div id="randomVoucherArea"></div>
 
-Expiry date (optional)
+<details id="wiseDetails">
+  <summary>Wise JPY balance — exchange log</summary>
+  <div class="card" style="margin-top:-4px;">
+    <table>
+      <thead><tr><th>MYR in</th><th>JPY out</th><th></th></tr></thead>
+      <tbody id="wiseLogBody"></tbody>
+    </table>
+    <details style="margin-top:10px;">
+      <summary style="font-size:12.5px;">Got this JPY from NZD, not MYR? Convert it first</summary>
+      <div class="row2" style="margin-top:10px;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="newNzd">NZD amount</label>
+          <input type="number" id="newNzd" placeholder="e.g. 500" inputmode="decimal">
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="newNzdRate">NZD → MYR rate</label>
+          <input type="number" id="newNzdRate" placeholder="2.4080" inputmode="decimal" step="0.0001" value="2.4080">
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-small" onclick="convertNzd()">Fill in MYR field below with this</button>
+      <div class="status" id="nzdConvertStatus"></div>
+    </details>
+    <div class="add-row">
+      <input type="number" id="newMyr" placeholder="MYR (or converted from NZD above)" inputmode="decimal">
+      <input type="number" id="newJpy" placeholder="JPY received" inputmode="decimal">
+      <button class="btn btn-ghost btn-small" onclick="addWiseRow()">Add</button>
+    </div>
+    <div class="avg-line">
+      <span class="lbl">Your blended rate</span>
+      <span class="val" id="wiseAvgDisplay">—</span>
+    </div>
+  </div>
+</details>
 
-Add voucher
+<details id="voucherDetails" open>
+  <summary>AliPay+ / TnG eWallet vouchers</summary>
+  <div class="card" style="margin-top:-4px;">
+    <div id="voucherList"></div>
+
+    <details style="margin-top:14px;">
+      <summary style="font-size:12.5px;">Add a voucher</summary>
+      <div class="field" style="margin-top:10px;">
+        <label for="newVoucherType">Voucher shape</label>
+        <select id="newVoucherType" onchange="updateVoucherTypeFields()">
+          <option value="myr_flat">Flat RM off, needs a minimum spend</option>
+          <option value="jpy_percent">% off, capped at a ¥ amount</option>
+          <option value="jpy_flat">Flat ¥ off, needs a minimum ¥ spend</option>
+          <option value="jpy_random">Random ¥ amount off (revealed when used)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="newVoucherLabel">Label (e.g. "Rakuten Bank QR")</label>
+        <input type="text" id="newVoucherLabel" placeholder="e.g. Paycas QR">
+      </div>
+
+      <div class="type-fields active" data-type="myr_flat">
+        <div class="row2">
+          <div class="field"><label>RM discount</label><input type="number" id="vf_myrDiscount" inputmode="decimal"></div>
+          <div class="field"><label>Min spend (RM)</label><input type="number" id="vf_myrMin" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="type-fields" data-type="jpy_percent">
+        <div class="row2">
+          <div class="field"><label>Percent off (e.g. 10 for 10%)</label><input type="number" id="vf_percent" inputmode="decimal"></div>
+          <div class="field"><label>Capped at ¥</label><input type="number" id="vf_cap" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="type-fields" data-type="jpy_flat">
+        <div class="row2">
+          <div class="field"><label>¥ discount</label><input type="number" id="vf_jpyDiscount" inputmode="decimal"></div>
+          <div class="field"><label>Min spend (¥)</label><input type="number" id="vf_jpyMin" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="type-fields" data-type="jpy_random">
+        <div class="field"><label>Capped at ¥ (max possible)</label><input type="number" id="vf_randomCap" inputmode="decimal"></div>
+      </div>
+
+      <div class="row2">
+        <div class="field"><label>How many uses</label><input type="number" id="vf_uses" inputmode="decimal" value="1"></div>
+        <div class="field"><label>Expiry date (optional)</label><input type="text" id="vf_expiry" placeholder="YYYY-MM-DD"></div>
+      </div>
+      <button class="btn btn-ghost btn-small" onclick="addVoucher()">Add voucher</button>
+    </details>
+  </div>
+</details>
+
+<script>
+let wiseLog = [];
+let vouchers = [];
+let lastRates = { visa: '', alipay: '' };
+let excludedVoucherIds = new Set();
+
+const DEFAULT_VOUCHERS = [
+  {id:'v1', label:'RM12 off', type:'myr_flat', discountMYR:12, minMYR:120, uses:1, maxUses:1},
+  {id:'v2', label:'RM8 off', type:'myr_flat', discountMYR:8, minMYR:80, uses:1, maxUses:1},
+  {id:'v3', label:'RM30 off', type:'myr_flat', discountMYR:30, minMYR:300, uses:1, maxUses:1},
+  {id:'v4', label:'RM5 off', type:'myr_flat', discountMYR:5, minMYR:100, uses:1, maxUses:1},
+  {id:'v5', label:'RM2 off', type:'myr_flat', discountMYR:2, minMYR:20, uses:1, maxUses:1},
+  {id:'v6', label:'5% off, capped ¥160', type:'jpy_percent', percent:0.05, capJPY:160, uses:5, maxUses:5, expiry:'2026-09-20'},
+  {id:'v7', label:'10% off, capped ¥500', type:'jpy_percent', percent:0.10, capJPY:500, uses:5, maxUses:5},
+  {id:'v8', label:'Random discount, capped ¥18,888', type:'jpy_random', capJPY:18888, uses:10, maxUses:10},
+  {id:'v9', label:'AirPay QR — spend ¥1,200 get ¥200', type:'jpy_flat', discountJPY:200, minJPY:1200, uses:1, maxUses:1},
+  {id:'v10', label:'NihaoPay QR — spend ¥1,200 get ¥200', type:'jpy_flat', discountJPY:200, minJPY:1200, uses:1, maxUses:1},
+  {id:'v11', label:'Univa Paycast QR — spend ¥1,200 get ¥200', type:'jpy_flat', discountJPY:200, minJPY:1200, uses:1, maxUses:1},
+  {id:'v12', label:'Rakuten Bank QR — spend ¥1,200 get ¥200', type:'jpy_flat', discountJPY:200, minJPY:1200, uses:1, maxUses:1},
+  {id:'v13', label:'Paycas QR — spend ¥1,200 get ¥200', type:'jpy_flat', discountJPY:200, minJPY:1200, uses:1, maxUses:1}
+];
+
+async function loadState(){
+  try{
+    const w = localStorage.getItem('wiseLog');
+    if(w) wiseLog = JSON.parse(w); else throw new Error('none');
+  }catch(e){
+    wiseLog = [
+      {myr:500, jpy:19978},{myr:200, jpy:8080},{myr:300, jpy:12121},{myr:200, jpy:8042},
+      {myr:1926.40, jpy:75849}
+    ];
+    saveWiseLog();
+  }
+  try{
+    const v = localStorage.getItem('vouchersV2');
+    if(v) vouchers = JSON.parse(v); else throw new Error('none');
+  }catch(e){
+    vouchers = JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
+    saveVouchers();
+  }
+  try{
+    const r = localStorage.getItem('lastRates');
+    if(r) lastRates = JSON.parse(r);
+  }catch(e){}
+
+  if(lastRates.visa) document.getElementById('visaRate').value = lastRates.visa;
+  if(lastRates.alipay) document.getElementById('alipayRate').value = lastRates.alipay;
+
+  renderWiseLog();
+  renderVouchers();
+}
+
+function saveWiseLog(){ try{ localStorage.setItem('wiseLog', JSON.stringify(wiseLog)); }catch(e){} }
+function saveVouchers(){ try{ localStorage.setItem('vouchersV2', JSON.stringify(vouchers)); }catch(e){} }
+function saveLastRates(){ try{ localStorage.setItem('lastRates', JSON.stringify(lastRates)); }catch(e){} }
+
+function wiseAvgRate(){
+  const totalMyr = wiseLog.reduce((s,r)=>s+Number(r.myr),0);
+  const totalJpy = wiseLog.reduce((s,r)=>s+Number(r.jpy),0);
+  if(totalMyr===0) return null;
+  return totalJpy/totalMyr;
+}
+
+function renderWiseLog(){
+  const body = document.getElementById('wiseLogBody');
+  body.innerHTML = '';
+  wiseLog.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="num">RM${Number(r.myr).toFixed(2)}</td><td class="num">¥${Number(r.jpy).toLocaleString()}</td><td class="del"><button class="del-btn" onclick="removeWiseRow(${i})">×</button></td>`;
+    body.appendChild(tr);
+  });
+  const avg = wiseAvgRate();
+  document.getElementById('wiseAvgDisplay').textContent = avg ? avg.toFixed(3)+' JPY/MYR' : '—';
+}
+
+function convertNzd(){
+  const nzd = parseFloat(document.getElementById('newNzd').value);
+  const rate = parseFloat(document.getElementById('newNzdRate').value);
+  const statusEl = document.getElementById('nzdConvertStatus');
+  if(!nzd || !rate){ statusEl.textContent = 'Enter both NZD amount and the rate first.'; return; }
+  const myr = nzd * rate;
+  document.getElementById('newMyr').value = myr.toFixed(2);
+  statusEl.textContent = `NZ$${nzd} × ${rate} = RM${myr.toFixed(2)} — now enter the JPY you got for it, then Add.`;
+}
+
+function addWiseRow(){
+  const myr = parseFloat(document.getElementById('newMyr').value);
+  const jpy = parseFloat(document.getElementById('newJpy').value);
+  if(!myr || !jpy) return;
+  wiseLog.push({myr, jpy});
+  document.getElementById('newMyr').value=''; document.getElementById('newJpy').value='';
+  saveWiseLog(); renderWiseLog();
+}
+function removeWiseRow(i){ wiseLog.splice(i,1); saveWiseLog(); renderWiseLog(); }
+
+function isExpired(v){
+  if(!v.expiry) return false;
+  return new Date() > new Date(v.expiry+'T23:59:59');
+}
+
+function voucherSummary(v){
+  if(v.type==='myr_flat') return `RM${v.discountMYR} off, min spend RM${v.minMYR}`;
+  if(v.type==='jpy_percent') return `${(v.percent*100).toFixed(0)}% off, capped ¥${v.capJPY.toLocaleString()}`;
+  if(v.type==='jpy_flat') return `¥${v.discountJPY} off, min spend ¥${v.minJPY.toLocaleString()}`;
+  if(v.type==='jpy_random') return `Random amount off, capped ¥${v.capJPY.toLocaleString()}`;
+  return '';
+}
+
+function renderVouchers(){
+  const el = document.getElementById('voucherList');
+  el.innerHTML = '';
+  vouchers.forEach((v)=>{
+    const expired = isExpired(v);
+    const div = document.createElement('div');
+    div.className = 'voucher' + (expired ? ' voucher-expired' : '');
+    div.innerHTML = `
+      <div class="voucher-top">
+        <div>
+          <div class="voucher-name">${v.label}</div>
+          <div class="voucher-meta">${voucherSummary(v)}${v.expiry ? ' · expires '+v.expiry : ''}${expired ? ' · EXPIRED' : ''}</div>
+        </div>
+        <div class="voucher-count">
+          ${v.uses} left
+          <div class="stepper">
+            <button onclick="changeVoucherUses('${v.id}',-1)">−</button>
+            <button onclick="changeVoucherUses('${v.id}',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="voucher-actions">
+        <button class="btn btn-ghost btn-small" onclick="deleteVoucher('${v.id}')">Delete</button>
+      </div>
+    `;
+    el.appendChild(div);
+  });
+}
+
+function changeVoucherUses(id, delta){
+  const v = vouchers.find(v=>v.id===id);
+  if(!v) return;
+  v.uses = Math.max(0, Math.min(v.maxUses, v.uses+delta));
+  saveVouchers(); renderVouchers();
+}
+function deleteVoucher(id){
+  vouchers = vouchers.filter(v=>v.id!==id);
+  saveVouchers(); renderVouchers();
+}
+
+function updateVoucherTypeFields(){
+  const type = document.getElementById('newVoucherType').value;
+  document.querySelectorAll('.type-fields').forEach(el=>{
+    el.classList.toggle('active', el.dataset.type===type);
+  });
+}
+
+function addVoucher(){
+  const type = document.getElementById('newVoucherType').value;
+  const label = document.getElementById('newVoucherLabel').value || 'Custom voucher';
+  const uses = parseInt(document.getElementById('vf_uses').value) || 1;
+  const expiry = document.getElementById('vf_expiry').value || null;
+  const id = 'custom_' + Date.now();
+  let v = {id, label, type, uses, maxUses: uses, expiry};
+
+  if(type==='myr_flat'){
+    v.discountMYR = parseFloat(document.getElementById('vf_myrDiscount').value);
+    v.minMYR = parseFloat(document.getElementById('vf_myrMin').value);
+    if(!v.discountMYR || !v.minMYR) return;
+  } else if(type==='jpy_percent'){
+    v.percent = parseFloat(document.getElementById('vf_percent').value)/100;
+    v.capJPY = parseFloat(document.getElementById('vf_cap').value);
+    if(!v.percent || !v.capJPY) return;
+  } else if(type==='jpy_flat'){
+    v.discountJPY = parseFloat(document.getElementById('vf_jpyDiscount').value);
+    v.minJPY = parseFloat(document.getElementById('vf_jpyMin').value);
+    if(!v.discountJPY || !v.minJPY) return;
+  } else if(type==='jpy_random'){
+    v.capJPY = parseFloat(document.getElementById('vf_randomCap').value);
+    if(!v.capJPY) return;
+  }
+
+  vouchers.push(v);
+  saveVouchers();
+  renderVouchers();
+  document.getElementById('newVoucherLabel').value = '';
+}
+
+function tngTier(costMyr){
+  if(costMyr >= 300) return 0.03;
+  if(costMyr >= 150) return 0.015;
+  if(costMyr >= 2) return 0.005;
+  return 0;
+}
+
+function bestAliPayOption(jpy, alipayRate){
+  const baseline = { voucher:null, net: jpy/alipayRate, discountLabel:'no voucher applied' };
+  let best = baseline;
+  const efficiencyWarnings = [];
+
+  vouchers.forEach(v=>{
+    if(v.uses<=0) return;
+    if(excludedVoucherIds.has(v.id)) return;
+    if(isExpired(v)) return;
+    if(v.type==='jpy_random') return;
+
+    let net = null, discountLabel = '', discountJPY = 0;
+
+    if(v.type==='myr_flat'){
+      const myrEquiv = jpy/alipayRate;
+      if(myrEquiv >= v.minMYR){
+        net = myrEquiv - v.discountMYR;
+        discountLabel = `${v.label} (RM${v.discountMYR} off, threshold met: RM${myrEquiv.toFixed(2)} ≥ RM${v.minMYR})`;
+      }
+    } else if(v.type==='jpy_percent'){
+      discountJPY = Math.min(v.percent*jpy, v.capJPY);
+      net = (jpy - discountJPY)/alipayRate;
+      discountLabel = `${v.label} (saves ¥${discountJPY.toFixed(0)})`;
+      const efficiency = discountJPY / v.capJPY;
+      if(efficiency < 0.8){
+        efficiencyWarnings.push({voucher:v, efficiency, discountJPY});
+      }
+    } else if(v.type==='jpy_flat'){
+      if(jpy >= v.minJPY){
+        discountJPY = v.discountJPY;
+        net = (jpy - discountJPY)/alipayRate;
+        discountLabel = `${v.label} (saves ¥${discountJPY})`;
+      }
+    }
+
+    if(net !== null && net < best.net){
+      best = { voucher:v, net, discountLabel, discountJPY };
+    }
+  });
+
+  return { best, efficiencyWarnings, baseline };
+}
+
+function calculate(){
+  const jpy = parseFloat(document.getElementById('jpyAmount').value);
+  const visaRate = parseFloat(document.getElementById('visaRate').value);
+  const alipayRate = parseFloat(document.getElementById('alipayRate').value);
+  const isTransport = document.getElementById('isTransport').checked;
+  const resultsEl = document.getElementById('results');
+  const statusEl = document.getElementById('rateStatus');
+  statusEl.textContent = '';
+
+  if(!jpy || jpy<=0){
+    resultsEl.innerHTML = '<div class="empty-hint">Enter the yen amount above to compare.</div>';
+    document.getElementById('randomVoucherArea').innerHTML = '';
+    return;
+  }
+  if(!visaRate || visaRate<=0){
+    resultsEl.innerHTML = '<div class="empty-hint">Add today\'s Visa rate to compare Ryt and TnG.</div>';
+    return;
+  }
+
+  lastRates.visa = visaRate; lastRates.alipay = alipayRate || '';
+  saveLastRates();
+
+  const methods = [];
+
+  const rytCostRaw = jpy / visaRate;
+  const rytNet = rytCostRaw * (1 - 0.012);
+  methods.push({
+    name: 'Ryt Visa',
+    detail: `RM${rytCostRaw.toFixed(2)} raw · 1.2% flat cashback`,
+    working: `¥${jpy.toLocaleString()} ÷ ${visaRate} = RM${rytCostRaw.toFixed(4)} raw&nbsp;&nbsp;→&nbsp;&nbsp;× (1 − 0.012) = RM${rytNet.toFixed(4)}`,
+    net: rytNet
+  });
+
+  const tngCostRaw = jpy / visaRate;
+  const tier = isTransport ? 0 : tngTier(tngCostRaw);
+  const tngNet = tngCostRaw * (1 - tier);
+  methods.push({
+    name: 'TnG Visa Travel',
+    detail: isTransport ? `RM${tngCostRaw.toFixed(2)} raw · excluded category` : `RM${tngCostRaw.toFixed(2)} raw · ${(tier*100).toFixed(1)}% tier`,
+    working: isTransport
+      ? `¥${jpy.toLocaleString()} ÷ ${visaRate} = RM${tngCostRaw.toFixed(4)}, excluded MCC, no cashback`
+      : `¥${jpy.toLocaleString()} ÷ ${visaRate} = RM${tngCostRaw.toFixed(4)} raw (tier: ${tngCostRaw>=300?'≥300→3%':tngCostRaw>=150?'≥150→1.5%':tngCostRaw>=2?'≥2→0.5%':'<2→0%'})&nbsp;&nbsp;→&nbsp;&nbsp;× (1 − ${tier}) = RM${tngNet.toFixed(4)}`,
+    net: tngNet
+  });
+
+  const avg = wiseAvgRate();
+  if(avg){
+    const wiseNet = jpy / avg;
+    methods.push({
+      name: 'Wise (pre-loaded JPY)',
+      detail: `Your blended rate: ${avg.toFixed(3)} JPY/MYR`,
+      working: `¥${jpy.toLocaleString()} ÷ ${avg.toFixed(4)} = RM${wiseNet.toFixed(4)}. No cashback, just what those yen already cost you.`,
+      net: wiseNet
+    });
+  }
+
+  let aliResult = null;
+  if(alipayRate && alipayRate>0){
+    aliResult = bestAliPayOption(jpy, alipayRate);
+    const b = aliResult.best;
+    methods.push({
+      name: 'TnG eWallet (AliPay+)',
+      detail: b.voucher ? b.discountLabel : `RM${aliResult.baseline.net.toFixed(2)} raw · no voucher beats paying plain`,
+      working: b.voucher
+        ? `¥${jpy.toLocaleString()} ${b.discountJPY ? '− ¥'+b.discountJPY.toFixed(0)+' voucher' : ''} → ÷ ${alipayRate} = RM${b.net.toFixed(4)}`
+        : `¥${jpy.toLocaleString()} ÷ ${alipayRate} = RM${b.net.toFixed(4)}`,
+      net: b.net,
+      efficiencyWarnings: aliResult.efficiencyWarnings
+    });
+  }
+
+  methods.sort((a,b)=>a.net-b.net);
+  renderResults(methods);
+  renderRandomVoucherArea(jpy, alipayRate);
+}
+
+function renderResults(methods){
+  const el = document.getElementById('results');
+  el.innerHTML = '';
+  methods.forEach((m,i)=>{
+    const div = document.createElement('div');
+    div.className = 'stub' + (i===0 ? ' win' : '');
+    div.innerHTML = `
+      <span class="rank">${i===0?'CHEAPEST':'#'+(i+1)}</span>
+      <div>
+        <div class="method-name">${m.name}</div>
+        <div class="method-detail">${m.detail}</div>
+        ${i===0 ? '<span class="badge-win">Use this</span>' : ''}
+      </div>
+      <div class="cost">RM${m.net.toFixed(2)}</div>
+    `;
+    el.appendChild(div);
+
+    if(i===0 && m.efficiencyWarnings && m.efficiencyWarnings.length){
+      m.efficiencyWarnings.forEach(w=>{
+        const pct = Math.round(w.efficiency*100);
+        const warn = document.createElement('div');
+        warn.className = 'mcc-note';
+        warn.innerHTML = `"${w.voucher.label}" only uses <strong>${pct}%</strong> of its ¥${w.voucher.capJPY} cap here (¥${w.discountJPY.toFixed(0)} of ¥${w.voucher.capJPY}). Save it for a bigger purchase.
+          <div style="margin-top:8px;"><button class="btn btn-ghost btn-small" onclick="excludeVoucherAndRecalc('${w.voucher.id}')">Hold it back, recalculate</button></div>`;
+        el.appendChild(warn);
+      });
+    }
+
+    const workingDiv = document.createElement('details');
+    workingDiv.style.marginTop = '-6px'; workingDiv.style.marginBottom = '10px';
+    workingDiv.innerHTML = `<summary style="font-size:11.5px;">Show the working</summary>
+      <div class="mono" style="font-size:11.5px;color:var(--ink-dim);line-height:1.7;padding:6px 4px 2px 16px;">${m.working}</div>`;
+    el.appendChild(workingDiv);
+  });
+}
+
+function renderRandomVoucherArea(jpy, alipayRate){
+  const el = document.getElementById('randomVoucherArea');
+  const activeRandom = vouchers.filter(v=>v.type==='jpy_random' && v.uses>0 && !isExpired(v));
+  if(!activeRandom.length || !alipayRate){ el.innerHTML=''; return; }
+  el.innerHTML = activeRandom.map(v => `
+    <details class="card" style="margin-top:-4px;">
+      <summary>Got "${v.label}" to reveal? Compare it here</summary>
+      <div class="field">
+        <label>Amount revealed in-app (¥)</label>
+        <input type="number" id="reveal_${v.id}" inputmode="decimal" placeholder="up to ¥${v.capJPY}">
+      </div>
+      <button class="btn btn-ghost btn-small" onclick="compareRevealed('${v.id}', ${jpy}, ${alipayRate})">Compare against the cheapest option</button>
+      <div class="status" id="revealResult_${v.id}"></div>
+    </details>
+  `).join('');
+}
+
+function compareRevealed(voucherId, jpy, alipayRate){
+  const revealed = parseFloat(document.getElementById('reveal_'+voucherId).value);
+  const statusEl = document.getElementById('revealResult_'+voucherId);
+  if(!revealed || revealed<0){ statusEl.textContent = 'Enter the revealed amount first.'; return; }
+  const net = (jpy - revealed) / alipayRate;
+  statusEl.innerHTML = `¥${jpy.toLocaleString()} − ¥${revealed} = ¥${(jpy-revealed).toFixed(0)} → ÷ ${alipayRate} = <strong style="color:var(--gold-soft)">RM${net.toFixed(2)}</strong>. Compare this against the cheapest card above before choosing.`;
+}
+
+function excludeVoucherAndRecalc(id){
+  excludedVoucherIds.add(id);
+  calculate();
+}
+
+loadState();
+</script>
+
+</body>
+</html>
