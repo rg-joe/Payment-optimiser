@@ -65,9 +65,9 @@
   #jpyAmount{ font-size: 20px; }
   select{ font-family: 'Inter', sans-serif; font-size: 14px; }
   input:focus, select:focus{ outline: none; border-color: var(--accent-soft); }
-  .row2{ display:flex; gap: 10px; align-items:stretch; }
-  .row2 > div{ flex:1; }
-  .row2 .field{ display:flex; flex-direction:column; justify-content:flex-end; }
+  .row2{ display:flex; gap: 10px; }
+  .row2 > div{ flex:1; min-width:0; }
+  .row2 .field label{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   .checkbox-row{
     display:flex; align-items:center; gap:10px; font-size: 13px; color: var(--ink-dim);
@@ -189,11 +189,11 @@
   </div>
   <div class="row2">
     <div class="field">
-      <label for="visaRate">Today's Visa rate</label>
+      <label for="visaRate">Visa rate (JPY/MYR)</label>
       <input type="number" id="visaRate" inputmode="decimal" placeholder="e.g. 34.9" step="0.001">
     </div>
     <div class="field">
-      <label for="alipayRate">AliPay+ rate (optional)</label>
+      <label for="alipayRate">AliPay+ rate</label>
       <input type="number" id="alipayRate" inputmode="decimal" placeholder="e.g. 34.2" step="0.001">
     </div>
   </div>
@@ -202,7 +202,7 @@
     This is a train / taxi / bus fare (TnG Visa cashback doesn't apply)
   </label>
   <div style="margin-top:16px;">
-    <button class="btn" onclick="calculate()">Work out the cheapest option</button>
+    <button class="btn" onclick="startNewCalculation()">Work out the cheapest option</button>
   </div>
   <div class="status" id="rateStatus"></div>
 </div>
@@ -668,6 +668,11 @@ function compareRevealed(voucherId, jpy, alipayRate){
   if(!revealed || revealed<0){ statusEl.textContent = 'Enter the revealed amount first.'; return; }
   const net = (jpy - revealed) / alipayRate;
   statusEl.innerHTML = `¥${jpy.toLocaleString()} − ¥${revealed} = ¥${(jpy-revealed).toFixed(0)} → ÷ ${alipayRate} = <strong style="color:var(--gold-soft)">RM${net.toFixed(2)}</strong>. Compare this against the cheapest card above before choosing.`;
+}
+
+function startNewCalculation(){
+  excludedVoucherIds.clear();
+  calculate();
 }
 
 function excludeVoucherAndRecalc(id){
